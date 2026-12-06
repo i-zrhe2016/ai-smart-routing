@@ -22,7 +22,7 @@
 2. 核对 Magpie 中可用的模型 ID 和推理强度。
 3. 在支持 routing-group JSON 的 Magpie 版本中导入配置，测试各类任务的实际路由结果。
 
-## 设计原则
+## 设计原则（方案一、二）
 
 - 优化任务成功完成的总成本，而非仅追求最低 Token 单价。
 - 默认建议 Sol Medium；将明确的低风险任务交给 Luna，关键规划和复杂问题使用更强模型。
@@ -64,41 +64,27 @@
 
 ## 方案三：DeepSeek + Claude 混合路由
 
-配置文件：[deepseek-claude-routing.json](deepseek-claude-routing.json)。只使用两个模型，按任务目标而非笼统的复杂度分类：Claude 决策与审查，DeepSeek 执行与信息提取。
+配置文件：[deepseek-claude-routing.json](deepseek-claude-routing.json)。
 
-| 角色 | 判断边界 | 模型 |
-| --- | --- | --- |
-| Reader | 只整理已知事实，不修改系统、不做评价或新决策 | DeepSeek V4.1 Flash Low |
-| Developer | 目标与处理方案明确，验收标准可确定，低风险 | DeepSeek V4.1 Flash High |
-| Architect / Reviewer | 需要确定方案、诊断未知根因、独立审查或评估重大风险 | Claude Sonnet 5.5 High |
+采用固定的任务领域分工，而非根据复杂度、风险或失败状态升降级。两个模型均固定使用 High 推理档位。
+
+| 任务领域 | 负责模型 |
+| --- | --- |
+| 前端开发、界面实现、UI/UX、布局、交互、视觉设计 | Claude Sonnet 5.5 High |
+| 产品规划、创意构思、设计方案、品牌与创意文案等审美和创意相关的非代码任务 | Claude Sonnet 5.5 High |
+| 后端开发、API、数据库、业务逻辑、算法、系统架构与技术方案 | DeepSeek V4.1 Flash High |
+| 运维、自动化、测试、代码审查、排障、性能优化、安全、信息搜索与事实整理 | DeepSeek V4.1 Flash High |
 
 分类器：`deepseek/deepseek-flash`。
 
-### 升降级规则
+### 路由原则
 
-分类器根据当前用户消息重新选择模型，不依赖历史对话、工具结果或上一轮模型。
+- 按当前请求的主要交付目标选择模型；前端开发即使需要写代码也交给 Claude。
+- 全栈混合任务以主要交付目标为准：界面、交互或设计为主选 Claude；服务端、数据或技术实现为主选 DeepSeek。
+- 不明确或其他未覆盖任务默认选择 DeepSeek。
+- 不按复杂度、风险、失败次数或任务阶段升降级；同一领域的简单任务与复杂任务使用同一模型。模型选择不会替代必要的测试、审查或人工确认。
+- 配置仅提供分类意图，不自动拆分全栈任务、不自动重试、不在同一请求内切换模型；默认与混合任务规则仍取决于分类器实际表现。
 
-| 当前指令表达的任务状态 | 目标模型 |
-| --- | --- |
-| 仅搜索、阅读、提取或整理信息 | Flash Low |
-| 只读任务转为开发、修改或执行 | Flash High |
-| 方案失败，需要重新分析；出现未知根因或重大风险 | Sonnet High |
-| 方案已确定，只需按方案实施 | Flash High |
-| 开发完成，只需整理结果 | Flash Low |
-| 意图不明确（如仅说“继续”） | Flash High（默认建议） |
+例如，“重做首页并实现响应式布局”选择 Claude；“规划产品界面和设计风格”选择 Claude；“设计数据库结构、实现 API 或修复后端故障”选择 DeepSeek，即使后端问题复杂或此前修复失败也不改变分工。
 
-优先级：重大风险、未知根因、明确失败或独立决策与审查 > 执行 > 纯信息处理。普通实现细节不需要升级。
-
-例如，先发“设计登录系统方案”选择 Sonnet High，再发“按已确定的方案实现”选择 Flash High；若遇到失败，发“多次修复失败，请重新分析根因”选择 Sonnet High；最后发“整理开发结果”选择 Flash Low。
-
-这些规则表达的是跨用户轮次重新分类的目标，而非自动监控、自动重试或同一轮工具调用期间的模型切换。“继续”“重试”本身不表示失败或方案已经完成。规则优先级和默认档位为分类意图提示，不是独立的硬编码控制流。
-
-### 社区参考
-
-- [Claude + DeepSeek 混合开发](https://www.reddit.com/r/CommandCode/comments/1xw1ev4/how_are_u_using_claude_code_deepseek_v41_flash/)：Claude 拆解任务及审查，DeepSeek 实现。
-- [DeepSeek Flash 作为 Claude 的开发子代理](https://www.reddit.com/r/DeepSeek/comments/1xkphiv/deepseek_v41_flash_as_the_coding_worker_under/)：作者报告 Opus Token 消耗降低 55%–63%；该结果涉及特定多代理工作流，不代表本配置实测收益。
-- [Flash 与 Sonnet 对比](https://www.reddit.com/r/ClaudeCode/comments/1wu05fx/compared_deepseek_flash_v41_to_sonnet_55/)：任务耗时、返工及计费方式也影响总成本。
-
-不引入 Pro、Opus 或其他模型。失败升级依赖当前用户消息明确表达失败状态，配置本身不自动重试或自动拆分规划与执行。跨供应商路由可能影响缓存命中率，敏感代码和数据须符合两个供应商的数据治理要求。
-
-参考：[Magpie 意图路由](https://usemagpie.ai/docs/zh/intent)、[DeepSeek API 文档](https://api-docs.deepseek.com/)、[Claude 模型概览](https://platform.claude.com/docs/en/models/overview)。导入前核对本地 Magpie 的供应商前缀、模型 ID 和推理档位；实际调用、分类准确率和成本收益尚未验证。
+参考：[Magpie 意图路由](https://usemagpie.ai/docs/zh/intent)、[DeepSeek API 文档](https://api-docs.deepseek.com/)、[Claude 模型概览](https://platform.claude.com/docs/en/models/overview)。导入前核对本地 Magpie 的供应商前缀、模型 ID 和推理档位；实际调用、分类准确率和成本收益尚未验证。跨供应商路由可能影响缓存命中率，敏感代码和数据须符合两个供应商的数据治理要求。
