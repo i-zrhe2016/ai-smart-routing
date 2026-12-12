@@ -10,8 +10,8 @@
       "codex/gpt-6.2-sol:medium",
       "codex/gpt-6.2-sol:high",
       "codex/gpt-6.2-sol:xhigh",
-      "codex/gpt-6.2-astra:medium",
-      "codex/gpt-6.2-astra:high"
+      "codex/gpt-6.3-astra:medium",
+      "codex/gpt-6.3-astra:high"
     ],
     "rules": [
       {
@@ -35,11 +35,11 @@
         "intent": "深度代码审查、大规模重构、复杂故障排查，以及较低档位反复无法解决的问题"
       },
       {
-        "use": "codex/gpt-6.2-astra:medium",
+        "use": "codex/gpt-6.3-astra:medium",
         "intent": "核心系统架构设计、高风险技术决策、涉及安全和关键生产系统的复杂方案评估"
       },
       {
-        "use": "codex/gpt-6.2-astra:high",
+        "use": "codex/gpt-6.3-astra:high",
         "intent": "极复杂工程问题、高风险方案的深入复核，以及Sol最高推理强度仍无法解决的任务"
       }
     ],

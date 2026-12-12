@@ -11,10 +11,12 @@
 | 日常功能开发、UI、API（默认） | GPT-6.2 Sol | Medium |
 | 需求分析、规划、排障、性能优化 | GPT-6.2 Sol | High |
 | 深度审查、复杂重构、反复失败的问题 | GPT-6.2 Sol | XHigh |
-| 核心架构、高风险技术决策 | GPT-6.2 Astra | Medium |
-| 极复杂工程问题、疑难问题升级 | GPT-6.2 Astra | High |
+| 核心架构、高风险技术决策 | GPT-6.3 Astra | Medium |
+| 极复杂工程问题、疑难问题升级 | GPT-6.3 Astra | High |
 
 分类器：`codex/gpt-6.2-sol`。
+
+GPT-6.3 Astra 已替换 GPT-6.2 Astra；Sol 保持 6.2，Luna 保持原版本。
 
 ## 使用方法
 
@@ -33,6 +35,7 @@
 ## 参考资料
 
 - [OpenAI Model selection](https://developers.openai.com/api/docs/guides/model-selection)：推荐从 Sol Medium 开始评估多数 API 工作流，并建议多数 Codex 任务从 Sol 开始。
+- [OpenAI GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra)：官方 API 支持 `medium`、`high` 等推理档位。
 - [OpenAI GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna)：官方 API 支持 `high`、`xhigh` 和 `max` 等推理档位。
 - [Reddit: Specialist model workflow](https://www.reddit.com/r/codex/comments/1y37fwm/)：用户分享 Luna Max 执行、Sol 开发与审查、Astra 高风险验收的工作流。
 - [Reddit: Model recommendations](https://www.reddit.com/r/codex/comments/1y0cizk/)：用户分享按任务选择模型的经验。
