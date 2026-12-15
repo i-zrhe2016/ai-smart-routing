@@ -20,7 +20,7 @@ GPT-6.3 Astra 已替换 GPT-6.2 Astra；Sol 保持 6.2，Luna 保持原版本。
 
 ## 使用方法
 
-1. 按需获取 [Codex](routing.json)、[Claude](claude-routing.json) 或 [DeepSeek + Claude](deepseek-claude-routing.json) 配置。
+1. 按需获取 [Codex](routing.json)、[Claude](claude-routing.json)、[DeepSeek + Claude](deepseek-claude-routing.json) 或 [Astra + Sol Medium](astra-sol-medium-routing.json) 配置。
 2. 核对 Magpie 中可用的模型 ID 和推理强度。
 3. 在支持 routing-group JSON 的 Magpie 版本中导入配置，测试各类任务的实际路由结果。
 
@@ -91,3 +91,21 @@ GPT-6.3 Astra 已替换 GPT-6.2 Astra；Sol 保持 6.2，Luna 保持原版本。
 例如，“重做首页并实现响应式布局”选择 Claude；“规划产品界面和设计风格”选择 Claude；“设计数据库结构、实现 API 或修复后端故障”选择 DeepSeek，即使后端问题复杂或此前修复失败也不改变分工。
 
 参考：[Magpie 意图路由](https://usemagpie.ai/docs/zh/intent)、[DeepSeek API 文档](https://api-docs.deepseek.com/)、[Claude 模型概览](https://platform.claude.com/docs/en/models/overview)。导入前核对本地 Magpie 的供应商前缀、模型 ID 和推理档位；实际调用、分类准确率和成本收益尚未验证。跨供应商路由可能影响缓存命中率，敏感代码和数据须符合两个供应商的数据治理要求。
+
+## 方案四：Astra + Sol 双模型 Medium 路由
+
+配置文件：[astra-sol-medium-routing.json](astra-sol-medium-routing.json)。
+
+仅在以下两个执行模型之间按任务复杂度、风险及不确定性选择，推理强度均固定为 Medium。
+
+| 任务 | 模型 | 推理强度 |
+| --- | --- | --- |
+| 常规开发、代码阅读、文档、测试、配置修改、普通排障（默认） | GPT-6.2 Sol | Medium |
+| 核心架构、复杂排障、深度审查、大规模重构、高风险技术决策、复杂性能优化 | GPT-6.3 Astra | Medium |
+
+分类器：`codex/gpt-6.2-sol`（沿用方案一的分类器设置）。
+
+- 默认 Sol Medium，仅在任务确实复杂、高风险或具有较高不确定性时选择 Astra Medium。
+- 不使用 Luna，不使用 High、XHigh 或 Max 等其他执行档位。
+- 已有失败上下文可作为复杂度判断依据，但本配置不实现自动重试、自动降级或请求内切换。
+- 导入前核对 Magpie 的模型 ID 和推理档位；分类器实际推理档位由 Magpie 决定，未验证真实调用或分类准确率。

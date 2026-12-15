@@ -1,0 +1,23 @@
+{
+  "magpie": "routing-group",
+  "version": 1,
+  "group": {
+    "id": "astra-sol-medium-routing",
+    "name": "Astra + Sol 双模型 Medium",
+    "members": [
+      "codex/gpt-6.2-sol:medium",
+      "codex/gpt-6.3-astra:medium"
+    ],
+    "rules": [
+      {
+        "use": "codex/gpt-6.3-astra:medium",
+        "intent": "复杂、高风险或高不确定性的任务：核心架构设计、跨模块技术决策、复杂故障根因分析、深度代码审查、大规模重构、安全及关键生产系统方案、复杂性能优化，以及已有失败上下文表明常规方案无法解决的问题。按实际复杂度和影响范围判断，而非仅根据任务名称选择。"
+      },
+      {
+        "use": "codex/gpt-6.2-sol:medium",
+        "intent": "常规及低风险任务：代码阅读、信息提取、文档生成、需求明确的代码修改、日常前后端开发、UI和API实现、常规测试、配置修改、自动化及普通排障。其他未明确符合 Astra 条件的任务默认使用本模型。"
+      }
+    ],
+    "classifier": "codex/gpt-6.2-sol"
+  }
+}
